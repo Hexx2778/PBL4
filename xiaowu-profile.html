@@ -1,0 +1,699 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>小武 - 个人名片</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            padding: 40px 20px;
+        }
+
+        .card-container {
+            width: 100%;
+            max-width: 560px;
+            perspective: 1000px;
+        }
+
+        .profile-card {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 24px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+            overflow: hidden;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            animation: fadeInUp 0.8s ease;
+        }
+
+        .profile-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 30px 60px -12px rgba(0, 0, 0, 0.35);
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* 顶部装饰条 */
+        .card-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            height: 120px;
+            position: relative;
+        }
+
+        .card-header::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 50px;
+            background: linear-gradient(to top, rgba(255,255,255,0.95), transparent);
+        }
+
+        /* 头像区域 */
+        .avatar-section {
+            text-align: center;
+            margin-top: -60px;
+            position: relative;
+            z-index: 10;
+        }
+
+        .avatar {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            border: 5px solid white;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 48px;
+            color: white;
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+            transition: transform 0.3s ease;
+            overflow: hidden;
+        }
+
+        .avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .avatar:hover {
+            transform: scale(1.05);
+        }
+
+        /* 基本信息 */
+        .basic-info {
+            text-align: center;
+            padding: 20px 30px;
+        }
+
+        .name {
+            font-size: 28px;
+            font-weight: 700;
+            color: #2d3748;
+            margin-bottom: 8px;
+        }
+
+        .tag {
+            display: inline-block;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 6px 16px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 500;
+            margin-bottom: 15px;
+        }
+
+        .school-info {
+            color: #4a5568;
+            font-size: 14px;
+            line-height: 1.8;
+        }
+
+        .school-info i {
+            color: #667eea;
+            margin-right: 6px;
+            width: 16px;
+        }
+
+        /* 选项卡导航 */
+        .tabs {
+            display: flex;
+            background: #f7fafc;
+            border-bottom: 1px solid #e2e8f0;
+            margin-top: 15px;
+        }
+
+        .tab {
+            flex: 1;
+            text-align: center;
+            padding: 16px 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 500;
+            color: #718096;
+            border-bottom: 3px solid transparent;
+        }
+
+        .tab:hover {
+            color: #667eea;
+            background: #edf2f7;
+        }
+
+        .tab.active {
+            color: #667eea;
+            border-bottom-color: #667eea;
+            background: white;
+        }
+
+        /* 内容区域 */
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* 分隔线 */
+        .divider {
+            height: 1px;
+            background: linear-gradient(to right, transparent, #e2e8f0, transparent);
+            margin: 25px 30px;
+        }
+
+        /* 内容块 */
+        .content-section {
+            padding: 25px 30px 30px;
+        }
+
+        /* 第一个内容块 */
+        .content-section:first-child {
+            padding-top: 30px;
+        }
+
+        .section-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: #2d3748;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .section-title i {
+            color: #667eea;
+        }
+
+        /* 技能标签 */
+        .skills-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 25px;
+        }
+
+        .skill-tag {
+            padding: 8px 14px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+
+        .skill-tag:hover {
+            transform: translateY(-2px);
+        }
+
+        .skill-tech-master {
+            background: #c6f6d5;
+            color: #22543d;
+        }
+
+        .skill-tech-basic {
+            background: #bee3f8;
+            color: #2a4365;
+        }
+
+        .skill-non-tech {
+            background: #feebc8;
+            color: #744210;
+        }
+
+        /* 课程列表 */
+        .courses-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .course-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px 16px;
+            background: #f7fafc;
+            border-radius: 10px;
+            transition: all 0.3s ease;
+        }
+
+        .course-item:hover {
+            background: #edf2f7;
+            transform: translateX(5px);
+        }
+
+        .course-name {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: #4a5568;
+            font-size: 14px;
+        }
+
+        .course-name i {
+            color: #667eea;
+            width: 20px;
+        }
+
+        .course-score {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        /* 经历列表 */
+        .experience-list {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .experience-item {
+            padding: 14px 16px;
+            background: #f7fafc;
+            border-radius: 10px;
+            transition: all 0.3s ease;
+            border-left: 3px solid #667eea;
+        }
+
+        .experience-item:hover {
+            background: #edf2f7;
+            transform: translateX(5px);
+        }
+
+        .experience-title {
+            font-weight: 600;
+            color: #2d3748;
+            font-size: 14px;
+            margin-bottom: 4px;
+        }
+
+        .experience-time {
+            color: #718096;
+            font-size: 12px;
+        }
+
+        /* 获奖列表 */
+        .awards-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .award-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 14px;
+            background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+            border-radius: 10px;
+            color: #92400e;
+            font-size: 13px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+
+        .award-item:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(251, 191, 36, 0.3);
+        }
+
+        .award-item i {
+            color: #f59e0b;
+        }
+
+        /* 学习计划 */
+        .study-plan {
+            background: linear-gradient(135deg, #e0e7ff 0%, #c7d2fe 100%);
+            padding: 16px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+        }
+
+        .study-plan-title {
+            font-weight: 600;
+            color: #3730a3;
+            font-size: 14px;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .study-plan-content {
+            color: #4338ca;
+            font-size: 14px;
+            padding-left: 24px;
+        }
+
+        /* 兴趣爱好 */
+        .hobbies-container {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+
+        .hobby-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 14px;
+            background: #fce7f3;
+            border-radius: 20px;
+            color: #be185d;
+            font-size: 13px;
+            transition: all 0.3s ease;
+        }
+
+        .hobby-item:hover {
+            transform: scale(1.05);
+            background: #fbcfe8;
+        }
+
+        .hobby-item i {
+            color: #ec4899;
+        }
+
+        /* 个人愿景 */
+        .philosophy-box {
+            background: linear-gradient(135deg, #d1fae5 0%, #a7f3d0 100%);
+            padding: 20px;
+            border-radius: 12px;
+            text-align: center;
+            position: relative;
+        }
+
+        .philosophy-text {
+            color: #065f46;
+            font-size: 16px;
+            font-weight: 500;
+        }
+
+        /* 页脚 */
+        .card-footer {
+            text-align: center;
+            padding: 20px 15px;
+            background: #f7fafc;
+            color: #718096;
+            font-size: 12px;
+            margin-top: 20px;
+        }
+
+        /* 响应式 */
+        @media (max-width: 480px) {
+            body {
+                padding: 20px 15px;
+            }
+            
+            .profile-card {
+                border-radius: 20px;
+            }
+            
+            .basic-info {
+                padding: 20px 20px;
+            }
+            
+            .content-section {
+                padding: 20px 20px 25px;
+            }
+            
+            .content-section:first-child {
+                padding-top: 25px;
+            }
+            
+            .divider {
+                margin: 20px 20px;
+            }
+            
+            .tab {
+                font-size: 14px;
+                padding: 14px 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="card-container">
+        <div class="profile-card">
+            <!-- 顶部装饰 -->
+            <div class="card-header"></div>
+            
+            <!-- 头像 -->
+            <div class="avatar-section">
+                <div class="avatar">
+                    <img src="superegg.jpg" alt="头像">
+                </div>
+            </div>
+            
+            <!-- 基本信息 -->
+            <div class="basic-info">
+                <h1 class="name">小武</h1>
+                <span class="tag">科成软工专业大二在读生</span>
+                <div class="school-info">
+                    <div><i class="fas fa-university"></i>电子科技大学成都学院</div>
+                    <div><i class="fas fa-building"></i>计算机学院 · 软件工程专业</div>
+                    <div><i class="fas fa-graduation-cap"></i>2024级 | 预计2028年毕业 · 本科</div>
+                    <div><i class="fas fa-envelope"></i>1669297143@qq.com</div>
+                </div>
+            </div>
+            
+            <!-- 选项卡导航 -->
+            <div class="tabs">
+                <div class="tab active" data-tab="basic">个人基础信息</div>
+                <div class="tab" data-tab="ability">能力补充</div>
+                <div class="tab" data-tab="personality">个性补充</div>
+            </div>
+            
+            <!-- 个人基础信息 -->
+            <div class="tab-content active" id="basic">
+                <div class="content-section">
+                    <div class="section-title">
+                        <i class="fas fa-code"></i>
+                        核心学习能力
+                    </div>
+                    
+                    <div class="skills-container">
+                        <span class="skill-tag skill-tech-master">Python（掌握）</span>
+                        <span class="skill-tag skill-tech-basic">Java（基础）</span>
+                        <span class="skill-tag skill-tech-basic">HTML/CSS（基础）</span>
+                        <span class="skill-tag skill-tech-basic">SQL（基础）</span>
+                        <span class="skill-tag skill-non-tech">文案写作</span>
+                        <span class="skill-tag skill-non-tech">PPT制作</span>
+                        <span class="skill-tag skill-non-tech">推文制作</span>
+                    </div>
+                    
+                    <div class="section-title">
+                        <i class="fas fa-book"></i>
+                        核心课程
+                    </div>
+                    
+                    <div class="courses-list">
+                        <div class="course-item">
+                            <div class="course-name">
+                                <i class="fab fa-linux"></i>
+                                openEuler系统
+                            </div>
+                            <span class="course-score">90+</span>
+                        </div>
+                        <div class="course-item">
+                            <div class="course-name">
+                                <i class="fas fa-laptop-code"></i>
+                                程序设计基础
+                            </div>
+                            <span class="course-score">90+</span>
+                        </div>
+                        <div class="course-item">
+                            <div class="course-name">
+                                <i class="fas fa-cloud"></i>
+                                云计算与虚拟化
+                            </div>
+                            <span class="course-score">80+</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 能力补充 -->
+            <div class="tab-content" id="ability">
+                <div class="content-section">
+                    <div class="section-title">
+                        <i class="fas fa-users"></i>
+                        校园实践
+                    </div>
+                    
+                    <div class="section-title" style="font-size: 14px; color: #4a5568; margin-bottom: 10px;">
+                        <i class="fas fa-briefcase"></i>
+                        学生工作
+                    </div>
+                    
+                    <div class="experience-list">
+                        <div class="experience-item">
+                            <div class="experience-title">计算机学院学生会心教部部长</div>
+                            <div class="experience-time"><i class="far fa-calendar-alt"></i> 2025.09 - 至今</div>
+                        </div>
+                        <div class="experience-item">
+                            <div class="experience-title">图书馆学生管理委员会档案室助理</div>
+                            <div class="experience-time"><i class="far fa-calendar-alt"></i> 2025.09 - 至今</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="divider"></div>
+                
+                <div class="content-section">
+                    <div class="section-title">
+                        <i class="fas fa-trophy"></i>
+                        竞赛 / 获奖成果
+                    </div>
+                    
+                    <div class="awards-list">
+                        <div class="award-item">
+                            <i class="fas fa-medal"></i>
+                            大学生信息素养大赛省赛三等奖
+                        </div>
+                        <div class="award-item">
+                            <i class="fas fa-award"></i>
+                            学院优秀心理委员
+                        </div>
+                        <div class="award-item">
+                            <i class="fas fa-certificate"></i>
+                            部门优秀干事
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="divider"></div>
+                
+                <div class="content-section">
+                    <div class="section-title">
+                        <i class="fas fa-graduation-cap"></i>
+                        学习计划
+                    </div>
+                    
+                    <div class="study-plan">
+                        <div class="study-plan-title">
+                            <i class="fas fa-book-open"></i>
+                            正在学习
+                        </div>
+                        <div class="study-plan-content">
+                            考研计算机408
+                        </div>
+                    </div>
+                    
+                    <div class="study-plan">
+                        <div class="study-plan-title">
+                            <i class="fas fa-book-open"></i>
+                            正在学习
+                        </div>
+                        <div class="study-plan-content">
+                            自考计算机科学与技术专业第二学位
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 个性补充 -->
+            <div class="tab-content" id="personality">
+                <div class="content-section">
+                    <div class="section-title">
+                        <i class="fas fa-film"></i>
+                        个人兴趣
+                    </div>
+                    
+                    <div class="hobbies-container">
+                        <div class="hobby-item">
+                            <i class="fas fa-film"></i>
+                            电影
+                        </div>
+                        <div class="hobby-item">
+                            <i class="fas fa-book-reader"></i>
+                            阅读
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="divider"></div>
+                
+                <div class="content-section">
+                    <div class="section-title">
+                        <i class="fas fa-lightbulb"></i>
+                        个人愿景
+                    </div>
+                    
+                    <div class="philosophy-box">
+                        <div class="philosophy-text">希望未来所作皆为自己所好</div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 页脚 -->
+            <div class="card-footer">
+                <i class="fas fa-heart" style="color: #e53e3e;"></i> 期待与您交流
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // 选项卡切换功能
+        document.addEventListener('DOMContentLoaded', function() {
+            const tabs = document.querySelectorAll('.tab');
+            const tabContents = document.querySelectorAll('.tab-content');
+            
+            tabs.forEach(tab => {
+                tab.addEventListener('click', function() {
+                    const tabId = this.getAttribute('data-tab');
+                    
+                    // 移除所有选项卡的active类
+                    tabs.forEach(t => t.classList.remove('active'));
+                    tabContents.forEach(content => content.classList.remove('active'));
+                    
+                    // 添加当前选项卡的active类
+                    this.classList.add('active');
+                    document.getElementById(tabId).classList.add('active');
+                });
+            });
+        });
+    </script>
+</body>
+</html>
